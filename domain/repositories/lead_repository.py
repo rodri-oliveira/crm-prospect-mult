@@ -1,9 +1,42 @@
 from __future__ import annotations
 
 from typing import Protocol
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class LeadFilters:
+    busca: str = ''
+    segmento: str = ''
+    status: str | None = None
+    temperatura: str = ''
+    cidade: str = ''
+    estado: str = ''
+    data_tipo: str = 'cadastro'
+    data_inicio: str = ''
+    data_fim: str = ''
+    atividade: str = ''
+    retorno: str = ''
+    ordenar: str = 'recentes'
+    page: int = 1
+    por_pagina: int = 25
+
+
+@dataclass(frozen=True)
+class LeadSearchPage:
+    rows: list[dict]
+    total: int
+    page: int
+    pages: int
+    por_pagina: int
+    options: dict = field(default_factory=dict)
 
 
 class LeadRepository(Protocol):
+    def search(self, filters: LeadFilters) -> LeadSearchPage:
+        """Search the complete lead portfolio with filters and pagination."""
+        raise NotImplementedError
+
     def get_by_id(self, lead_id: int) -> tuple[dict, list[dict], list[str]] | None:
         """Retorna lead, contatos e segmentos pelo ID ou None se não existir."""
         raise NotImplementedError

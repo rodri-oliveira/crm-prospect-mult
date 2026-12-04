@@ -1,0 +1,70 @@
+<section class="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-sm" aria-label="Filtros da carteira de leads">
+    <form method="GET" action="{{ url_for('leads_list') }}" id="lead-filters">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;align-items:end">
+            <div><label for="lead-busca" class="block text-xs font-semibold text-gray-600 mb-1">Loja, contato, telefone ou CNPJ</label>
+                <input id="lead-busca" name="busca" value="{{ filters.busca }}" placeholder="Nome, responsável, e-mail ou número" class="w-full border rounded-lg px-3 py-2 text-sm" maxlength="200"></div>
+            <div><label for="lead-segmento" class="block text-xs font-semibold text-gray-600 mb-1">Segmento</label>
+                <select id="lead-segmento" name="segmento" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <option value="">Todos os segmentos</option>
+                    <option value="__sem_segmento__" {% if filters.segmento=='__sem_segmento__' %}selected{% endif %}>Sem segmento cadastrado</option>
+                    {% for value in segments %}<option value="{{ value }}" {% if filters.segmento==value %}selected{% endif %}>{{ value }}{% if value=='Lojas de carros' %} · WATTS{% endif %}</option>{% endfor %}
+                </select></div>
+            <div><label for="lead-status" class="block text-xs font-semibold text-gray-600 mb-1">Status comercial</label>
+                <select id="lead-status" name="status" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <option value="">Carteira ativa (padrão)</option>
+                    <option value="todos" {% if filters.status=='todos' %}selected{% endif %}>Todos, inclusive encerrados</option>
+                    {% for value in statuses %}<option value="{{ value }}" {% if filters.status==value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+                </select></div>
+            <div><label for="lead-temperatura" class="block text-xs font-semibold text-gray-600 mb-1">Termômetro comercial</label>
+                <select id="lead-temperatura" name="temperatura" class="w-full border rounded-lg px-3 py-2 text-sm">
+                    <option value="">Todas as classificações</option>
+                    {% for value,label in temperature_labels.items() %}<option value="{{ value }}" {% if filters.temperatura==value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+                </select></div>
+            <div><label for="lead-cidade" class="block text-xs font-semibold text-gray-600 mb-1">Cidade</label>
+                <input id="lead-cidade" name="cidade" value="{{ filters.cidade }}" list="lead-cidades" placeholder="Parte da cidade, com ou sem acento" class="w-full border rounded-lg px-3 py-2 text-sm">
+                <datalist id="lead-cidades">{% for city in cities %}<option value="{{ city }}">{% endfor %}</datalist></div>
+            <div><label for="lead-estado" class="block text-xs font-semibold text-gray-600 mb-1">UF</label>
+                <select id="lead-estado" name="estado" class="w-full border rounded-lg px-3 py-2 text-sm"><option value="">Todas</option>
+                    {% for state in states %}<option value="{{ state }}" {% if filters.estado==state %}selected{% endif %}>{{ state }}</option>{% endfor %}</select></div>
+        </div>
+        <details class="mt-4" {% if filters.data_inicio or filters.data_fim or filters.atividade or filters.retorno or filters.ordenar!='recentes' or filters.por_pagina!=25 %}open{% endif %}>
+            <summary class="cursor-pointer text-sm font-semibold text-brand-700">Período, atividade, retornos e ordenação</summary>
+            <div class="mt-3" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:12px;align-items:end">
+                <div><label for="lead-data-tipo" class="block text-xs font-semibold text-gray-600 mb-1">Aplicar período em</label>
+                    <select id="lead-data-tipo" name="data_tipo" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        <option value="cadastro" {% if filters.data_tipo=='cadastro' %}selected{% endif %}>Data de cadastro</option>
+                        <option value="ultimo_contato" {% if filters.data_tipo=='ultimo_contato' %}selected{% endif %}>Último contato registrado</option></select></div>
+                <div><label for="lead-data-inicio" class="block text-xs font-semibold text-gray-600 mb-1">De</label>
+                    <input id="lead-data-inicio" type="date" name="data_inicio" value="{{ filters.data_inicio }}" class="w-full min-w-0 border rounded-lg px-3 py-2 text-sm"></div>
+                <div><label for="lead-data-fim" class="block text-xs font-semibold text-gray-600 mb-1">Até</label>
+                    <input id="lead-data-fim" type="date" name="data_fim" value="{{ filters.data_fim }}" class="w-full min-w-0 border rounded-lg px-3 py-2 text-sm"></div>
+                <div><label for="lead-atividade" class="block text-xs font-semibold text-gray-600 mb-1">Atividade</label>
+                    <select id="lead-atividade" name="atividade" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        {% for value,label in [('', 'Todas'),('sem_contato','Sem contato registrado'),('7','Sem movimentação há 7 dias'),('15','Sem movimentação há 15 dias'),('30','Sem movimentação há 30 dias')] %}<option value="{{ value }}" {% if filters.atividade==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div><label for="lead-retorno" class="block text-xs font-semibold text-gray-600 mb-1">Retornos pendentes</label>
+                    <select id="lead-retorno" name="retorno" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        {% for value,label in [('', 'Todos'),('sem','Sem agendamento'),('agendados','Com agendamento'),('atrasados','Atrasados'),('hoje','Para hoje'),('proximos','Vencem em até 1 hora')] %}<option value="{{ value }}" {% if filters.retorno==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div><label for="lead-ordenar" class="block text-xs font-semibold text-gray-600 mb-1">Ordenar por</label>
+                    <select id="lead-ordenar" name="ordenar" class="w-full border rounded-lg px-3 py-2 text-sm">
+                        {% for value,label in [('recentes','Cadastro mais recente'),('antigos','Cadastro mais antigo'),('prioridade','Prioridade comercial'),('contato_antigo','Movimentação mais antiga'),('contato_recente','Contato mais recente'),('nome','Nome A–Z')] %}<option value="{{ value }}" {% if filters.ordenar==value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+                <div><label for="lead-por-pagina" class="block text-xs font-semibold text-gray-600 mb-1">Por página</label>
+                    <select id="lead-por-pagina" name="por_pagina" class="w-full border rounded-lg px-3 py-2 text-sm">{% for size in [25,50,100] %}<option value="{{ size }}" {% if filters.por_pagina==size %}selected{% endif %}>{{ size }} leads</option>{% endfor %}</select></div>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Datas vazias consultam todo o histórico. Sem movimentação considera o último contato ou, se não houver, o cadastro.</p>
+        </details>
+        <div class="flex flex-wrap gap-3 items-center mt-4 pt-3 border-t border-gray-100">
+            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-5 py-2 rounded-lg">Aplicar filtros</button>
+            <a href="{{ url_for('leads_list') }}" class="text-sm text-gray-600 underline">Limpar filtros</a>
+            <span class="text-xs text-gray-500">Os filtros são combinados entre si.</span>
+        </div>
+        {% if filters.temperatura=='frio' and not filters.status %}<p class="text-xs text-gray-600 mt-2">Leads frios estão encerrados. Selecione “Todos, inclusive encerrados” em Status comercial para consultá-los.</p>{% endif %}
+    </form>
+    {% if active_filters %}<div class="flex flex-wrap gap-2 mt-3" aria-label="Filtros aplicados">
+        {% for label,href in active_filters %}<a href="{{ href }}" class="text-xs px-2 py-1 rounded bg-brand-50 text-brand-700 border border-brand-100" aria-label="Remover filtro {{ label }}">{{ label }} ×</a>{% endfor %}</div>{% endif %}
+</section>
+<div class="flex flex-wrap gap-2 mb-4 text-xs" aria-label="Atalhos da carteira">
+    <a href="{{ filter_url(status='',temperatura='quente') }}" class="px-3 py-2 bg-red-50 border border-red-200 text-red-800 rounded-full">Quentes</a>
+    <a href="{{ filter_url(atividade='sem_contato') }}" class="px-3 py-2 bg-white border border-gray-200 rounded-full">Sem contato</a>
+    <a href="{{ filter_url(atividade='7') }}" class="px-3 py-2 bg-white border border-gray-200 rounded-full">Retomar após 7 dias</a>
+    <a href="{{ filter_url(retorno='atrasados',ordenar='prioridade') }}" class="px-3 py-2 bg-amber-50 border border-amber-200 text-amber-800 rounded-full">Retornos atrasados</a>
+</div>
