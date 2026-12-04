@@ -94,6 +94,7 @@ def lead_detail(lead_id: int):
         lead_statuses=STATUS_LEADS,
         contatos=contatos,
         segmentos=segmentos,
+        segment_options=list(dict.fromkeys(['Acessórios de informática','Lojas de carros']+segmentos)),
         pedidos=pedidos,
         faturamento_total=faturamento_total,
         active_page="leads",
@@ -156,6 +157,11 @@ def lead_update_info(lead_id: int):
         'site': request.form.get('site'),
         'observacoes': request.form.get('observacoes')
     }
+    data = {key: value for key, value in data.items() if key in request.form}
+    if 'estado' in data and data['estado']:
+        data['estado'] = data['estado'].strip().upper()
+    if request.form.get('segmentos_presentes') == '1':
+        data['segmentos'] = list(dict.fromkeys(s.strip() for s in request.form.getlist('segmentos') if s.strip()))
 
     lead_repository().update(lead_id, data)
     return redirect(url_for('lead_detail', lead_id=lead_id, voltar=lead_return_url(request.form.get('voltar'))))

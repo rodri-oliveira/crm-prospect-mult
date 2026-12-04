@@ -50,8 +50,6 @@ def create_prospeccao_draft_with_repo(
         raise ValueError('Informe o nome da loja.')
     if req.cnpj and not is_valid_cnpj(req.cnpj):
         raise ValueError('CNPJ inválido.')
-    if status == 'Interessado' and not req.cnpj:
-        raise ValueError('Informe CNPJ válido para converter um interessado em lead.')
     validate_schedule(req.data_retorno, req.hora_retorno, status == 'Pediu para retornar')
     from application.maps.car_dealers import campaign_note
     dados = {
@@ -78,10 +76,6 @@ def create_prospeccao_draft_with_repo(
     if not created:
         return CreateProspecctionDraftResult(int(prospeccao_id), False)
     lead_id = None
-    if status in ('Interessado', 'Em negociação'):
-        lead_id = repo.converter_para_lead(prospeccao_id)
-        if not lead_id:
-            raise ValueError('Não foi possível converter em lead.')
-    elif status == 'Descartado':
+    if status == 'Descartado':
         repo.arquivar(prospeccao_id)
     return CreateProspecctionDraftResult(int(prospeccao_id), bool(created), lead_id)

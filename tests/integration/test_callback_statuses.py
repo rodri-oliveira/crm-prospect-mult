@@ -25,8 +25,8 @@ def test_each_callback_outcome(crm,outcome):
         assert row['data_retorno']==new_date
     else:
         assert not row['data_retorno']
-    assert bool(row['convertido_lead_id']) == (outcome in ('Interessado','Em negociação'))
-    assert bool(row['arquivado']) == (outcome in ('Interessado','Em negociação','Descartado'))
+    assert not row['convertido_lead_id']
+    assert bool(row['arquivado']) == (outcome == 'Descartado')
 
 
 def test_invalid_callback_does_not_mutate_status(crm):

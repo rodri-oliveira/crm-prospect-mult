@@ -69,7 +69,8 @@ def test_manual_conversion_interest_and_negotiation_are_distinct(crm):
         if stage=='Não contatado':lid=repo.converter_para_lead(pid)
         else:
             assert update_prospecction_status_with_repo(UpdateProspecctionStatusRequest(pid,stage,None,None,None),repo).ok
-            lid=repo.get_by_id(pid)['convertido_lead_id']
+            assert not repo.get_by_id(pid)['convertido_lead_id']
+            lid=repo.converter_para_lead(pid,stage)
         assert search(crm,busca=stage).rows[0]['temperatura']==heat
         assert lid
 

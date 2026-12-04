@@ -25,6 +25,8 @@ def test_manual_dealer_remains_prospect_and_campaign_survives_conversion(browser
         assert CAMPAIGN in row['observacao']
     result=browser.post(f'/prospeccao/rascunho/{pid}/status',data={'status':'Em negociação','csrf_token':csrf(browser)})
     assert result.status_code==302
+    result=browser.post(f'/prospeccao/rascunho/{pid}/converter',data={'etapa_lead':'Em negociação','csrf_token':csrf(browser)})
+    assert result.status_code==302
     with database.get_db_connection() as conn:
         row=conn.execute('SELECT * FROM leads').fetchone()
         assert CAMPAIGN in row['observacoes'] and row['status']=='Em negociação'

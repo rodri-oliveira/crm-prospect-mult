@@ -277,18 +277,27 @@ class SqliteLeadRepository(LeadRepository):
                 campos.append(f"{col} = ?")
                 valores.append(val)
 
-        if not campos:
+        if not campos and 'segmentos' not in data:
             conn.close()
             return False
 
-        valores.append(lead_id)
-        sql = f"UPDATE leads SET {', '.join(campos)} WHERE id = ?"
-
-        c.execute(sql, tuple(valores))
-        conn.commit()
-        affected = c.rowcount
-        conn.close()
-        return affected > 0
+        try:
+            exists = c.execute('SELECT 1 FROM leads WHERE id=?', (lead_id,)).fetchone()
+            if not exists:
+                return False
+            if campos:
+                c.execute(f"UPDATE leads SET {', '.join(campos)} WHERE id = ?", (*valores,lead_id))
+            if 'segmentos' in data:
+                c.execute('DELETE FROM segmentos_loja WHERE lead_id=?', (lead_id,))
+                cleaned = list(dict.fromkeys(str(s).strip() for s in data['segmentos'] if str(s).strip()))
+                c.executemany('INSERT INTO segmentos_loja (lead_id,segmento) VALUES (?,?)', [(lead_id,s) for s in cleaned])
+            conn.commit()
+            return True
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def devolver_para_prospeccao(self, lead_id: int) -> bool:
         """Devolve lead para prospecção: desarquiva a prospecção original e atualiza status."""

@@ -1,6 +1,6 @@
 # Carteira de leads: filtros e termômetro
 
-A conversão continua sendo feita automaticamente por **Interessado** ou **Em negociação**, ou pelo botão de conversão manual. Converter uma loja manualmente não confirma interesse.
+A conversão ocorre somente pelo botão **Converter em lead**. Marcar **Interessado** ou **Em negociação** registra o resultado e mantém a loja na prospecção. No botão, escolha obrigatoriamente a etapa comercial e confira o segmento; o termômetro deriva dessa etapa. Conversão manual, por si só, não confirma interesse.
 
 ## Classificação comercial
 
@@ -29,3 +29,11 @@ O termômetro é calculado na consulta, sem regravar o histórico. Tempo sem con
 ## Validação
 
 Testes com SQLite real cobrem conversão manual e automática, etapas comerciais, venda, contatos sem resposta, filtros combinados, acentos, números formatados, segmentos duplicados, períodos, retornos e 301 leads paginados. Testes Flask cobrem renderização, navegação e retorno seguro à lista. Teste opcional Chromium: `CRM_BROWSER_TESTS=1 python -m pytest tests/integration/test_browser.py`.
+
+## Recuperação de cadastros antigos
+
+Na primeira inicialização desta atualização, uma migração única recupera a etapa de leads ainda como Novo Lead (ou sem status) a partir de resultados estruturados do histórico. Ações como Não atendeu, Caixa postal e Sem contato não substituem a etapa anterior. Ela preserva qualquer estágio explícito já salvo e não ativa clientes nem encerra leads.
+
+Segmento, cidade e UF ausentes são recuperados apenas de uma única prospecção vinculada ao lead. Dados existentes são mantidos; não há inferência pelo nome da empresa ou pelo texto livre das observações. As alterações ficam registradas com valores anteriores e novos em crm_lead_repair_audit, e a execução única em crm_data_migrations. Reclassificações manuais posteriores não são refeitas a cada reinício.
+
+Em Leads → abrir loja → Editar, segmento, cidade e UF podem ser corrigidos. Uma nova confirmação de conversão não duplica nem rebaixa um lead já convertido. Para uma origem devolvida à prospecção, Retomar lead existente reutiliza o mesmo cadastro com a nova etapa escolhida.

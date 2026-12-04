@@ -32,7 +32,7 @@ def _app():
     return app
 
 
-def test_maps_submission_with_negotiation_creates_lead_and_returns_redirect(monkeypatch):
+def test_maps_submission_with_negotiation_remains_prospect(monkeypatch):
     repo = FakeProspeccaoRepository()
     monkeypatch.setattr(api_routes, "prospeccao_repository", lambda: repo)
     app = _app()
@@ -49,12 +49,12 @@ def test_maps_submission_with_negotiation_creates_lead_and_returns_redirect(monk
     )
 
     assert response.status_code == 200
-    assert response.get_json()["redirect_to"] == "/leads"
-    assert response.get_json()["lead_id"] == 77
-    assert repo.converted == [41]
+    assert response.get_json()["redirect_to"] is None
+    assert response.get_json()["lead_id"] is None
+    assert repo.converted == []
 
 
-def test_form_submission_with_negotiation_creates_lead_and_redirects(monkeypatch):
+def test_form_submission_with_negotiation_remains_prospect(monkeypatch):
     repo = FakeProspeccaoRepository()
     monkeypatch.setattr(prospeccao_routes, "prospeccao_repository", lambda: repo)
     app = _app()
@@ -71,11 +71,11 @@ def test_form_submission_with_negotiation_creates_lead_and_redirects(monkeypatch
     )
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/leads")
-    assert repo.converted == [41]
+    assert response.headers["Location"].startswith("/prospeccao")
+    assert repo.converted == []
 
 
-def test_status_change_with_negotiation_creates_lead_and_redirects(monkeypatch):
+def test_status_change_with_negotiation_remains_prospect(monkeypatch):
     repo = FakeProspeccaoRepository()
     monkeypatch.setattr(prospeccao_routes, "prospeccao_repository", lambda: repo)
     app = _app()
@@ -92,5 +92,5 @@ def test_status_change_with_negotiation_creates_lead_and_redirects(monkeypatch):
     )
 
     assert response.status_code == 302
-    assert response.headers["Location"].endswith("/leads")
-    assert repo.converted == [41]
+    assert response.headers["Location"].startswith("/prospeccao")
+    assert repo.converted == []

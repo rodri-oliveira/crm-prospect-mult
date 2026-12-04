@@ -11,6 +11,7 @@ from application.prospeccao.update_status import UpdateProspecctionStatusRequest
 from application.shared.status import STATUS_PROSPECCAO
 from application.shared.cnpj_utils import is_valid_cnpj, normalize_cnpj
 from infrastructure.container import prospeccao_repository
+from domain.lead_classification import CONVERSION_STATUSES, TEMPERATURE_LABELS, temperature_for_status
 
 
 def _build_prospeccao_url_with_filters(**extra_kwargs):
@@ -70,7 +71,8 @@ def prospeccao_view():
     return render_template(
         'prospeccao.html', prospeccoes=view.prospeccoes,
         resumo_prospeccao=view.resumo_prospeccao, active_page='prospeccao',
-        erro=request.args.get('erro'), **context,
+        erro=request.args.get('erro'), conversion_statuses=CONVERSION_STATUSES,
+        temperature_labels=TEMPERATURE_LABELS, temperature_for_status=temperature_for_status, **context,
     )
 
 
@@ -153,9 +155,12 @@ def rascunho_status(prospeccao_id: int):
 
 
 def rascunho_converter(prospeccao_id: int):
-    result = update_prospecction_status_with_repo(
-        UpdateProspecctionStatusRequest(prospeccao_id, 'Interessado', None, None, None), prospeccao_repository())
-    return redirect(url_for(result.redirect_to, **result.redirect_kwargs))
+    from application.prospeccao.convert_lead import convert_lead
+    try:
+        lead_id = convert_lead(prospeccao_id, request.form.get('etapa_lead'), prospeccao_repository())
+    except ValueError as error:
+        return redirect(_build_prospeccao_url_with_filters(erro=str(error)))
+    return redirect(url_for('lead_detail', lead_id=lead_id))
 
 
 def rascunho_excluir(prospeccao_id: int):
