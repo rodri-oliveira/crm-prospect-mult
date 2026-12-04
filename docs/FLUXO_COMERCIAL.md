@@ -17,12 +17,14 @@ Território atual: São Paulo, Rio de Janeiro, Minas Gerais e Espírito Santo. U
 | Solicitou portfólio | Registra solicitação; permanece prospect. |
 | Pediu preço | Registra solicitação; não equivale a compra. Na tabulação, exige observação e encerra a data antiga se não houver novo retorno. |
 | Aguardando dados para cadastro | Mantém acompanhamento de cadastro, sem venda automática. |
-| Interessado | Qualifica e converte para lead com CNPJ válido, preservando histórico. Se faltar CNPJ, retorna erro antes da conversão. |
-| Em negociação | Converte para lead no estágio Em negociação, preservando eventual retorno. A negociação pode existir antes da coleta do CNPJ. |
+| Interessado | Registra interesse e mantém na prospecção. A conversão exige a ação explícita Converter em lead. |
+| Em negociação | Registra negociação e mantém na prospecção. A conversão exige a ação explícita Converter em lead. |
 | Já tem consultor atendendo | Encerra o retorno pendente; não cria lead ou oportunidade de venda automaticamente. |
 | Sem interesse | Encerra o retorno pendente, mantém prospect identificável e não o qualifica. |
 | Descartado | Arquiva, encerra retorno e não cria lead. |
 | Convertido em Lead | Resultado de uma conversão, não status aceito para simular conversão manualmente. |
+
+O botão Converter em lead exige escolher etapa comercial e ter segmento informado. CNPJ é opcional nesta qualificação; se informado, precisa ser válido. Etapa e termômetro são coerentes: Interessado é morno; negociação, preço, orçamento e cadastro são quentes. Cidade, UF, segmentos, histórico e eventual retorno são preservados. Uma retomada de origem devolvida reutiliza o lead existente.
 
 Retornos vencidos continuam vencidos; não são movidos silenciosamente para hoje. Status intermediários sem nova data voltam à lista de acompanhamento após a tabulação. O usuário pode agendar um novo próximo passo. Uma data fornecida explicitamente precisa estar em formato válido.
 
@@ -64,5 +66,5 @@ Resultados de interação e estágio são conceitos distintos. **Agendar retorno
 ## Limites da atualização
 
 - Os testes cobrem os status registrados e o ciclo com dados sintéticos; não substituem a conferência de uma cópia do banco existente.
-- Classificações antigas, duplicados legados e conversões indevidas anteriores não são apagados ou corrigidos automaticamente.
+- Duplicados e conversões antigas não são apagados. Uma migração única recupera status genérico a partir de etapas estruturadas e completa segmento/cidade/UF ausentes a partir de origem única, com auditoria. Sem evidência suficiente, o dado permanece para revisão manual.
 - Relatórios de período misturam indicadores de atividade do período com contadores de estágio atual. Uma transição de status não deve ser interpretada como uma nova venda.

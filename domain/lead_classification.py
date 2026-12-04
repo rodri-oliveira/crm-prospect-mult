@@ -15,3 +15,14 @@ TEMPERATURE_REASONS = {
     'quente':'Negociação, orçamento, documentação ou cadastro em andamento.',
     'cliente':'Status Cliente ativo com venda registrada no CRM.',
 }
+
+
+def temperature_for_status(status, has_sale=False):
+    if status == 'Cliente ativo' and has_sale:
+        return 'cliente'
+    return next((heat for heat, statuses in TEMPERATURE_STATUSES.items() if status in statuses), 'sem_avaliacao')
+
+
+CONVERSION_STATUSES = ('Novo Lead', 'Interessado', 'Solicitou portfólio', 'Aguard. Lista Prod.',
+                       'Em negociação', 'Pediu preço', 'Envio de orçamento',
+                       'Aguardando dados para cadastro', 'Envio de documentação', 'Em análise de documentação')

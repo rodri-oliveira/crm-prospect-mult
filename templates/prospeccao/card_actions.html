@@ -103,14 +103,8 @@
                                 <!-- Ações de Sistema -->
                                 <div class="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
                                     <div class="flex gap-2">
-                                        {% if not item.convertido_lead_id %}
-                                        <form action="/prospeccao/rascunho/{{ item.id }}/converter" method="POST" class="inline">
-<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                            {% include 'prospeccao/filter_hidden.html' %}
-                                            <button type="submit" class="px-3 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-xl bg-purple-600 text-white hover:bg-purple-700 shadow-md shadow-purple-200 transition-all active:scale-95">
-                                                ✨ Converter Lead
-                                            </button>
-                                        </form>
+                                        {% if not item.convertido_lead_id or not item.arquivado %}
+                                        {% include 'prospeccao/convert_lead.html' %}
                                         {% endif %}
 
                                         <form action="/prospeccao/rascunho/{{ item.id }}/status" method="POST" class="inline">

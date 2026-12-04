@@ -266,9 +266,9 @@ class SqliteProspeccaoRepository(ProspeccaoRepository):
         affected = c.rowcount
         conn.close()
         return affected > 0
-    def converter_para_lead(self, prospeccao_id: int) -> int | None:
+    def converter_para_lead(self, prospeccao_id: int, initial_status: str | None = None) -> int | None:
         from infrastructure.repositories.prospeccao_conversion import convert_prospect
-        return convert_prospect(prospeccao_id, DB_PATH)
+        return convert_prospect(prospeccao_id, DB_PATH, initial_status)
 
     def arquivar(self, prospeccao_id: int) -> bool:
         """Archive without qualifying or converting the prospect."""

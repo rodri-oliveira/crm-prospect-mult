@@ -92,7 +92,7 @@ class ProspeccaoRepository(Protocol):
         """Arquiva uma prospecção."""
         raise NotImplementedError
 
-    def converter_para_lead(self, prospeccao_id: int) -> int | None:
+    def converter_para_lead(self, prospeccao_id: int, initial_status: str | None = None) -> int | None:
         """Converte prospecção em lead. Retorna lead_id ou None."""
         raise NotImplementedError
 

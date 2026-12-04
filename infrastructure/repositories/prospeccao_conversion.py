@@ -1,8 +1,12 @@
 from __future__ import annotations
 from database import get_db_connection
+from infrastructure.repositories.lead_qualification import prospect_lead_status
 
-def convert_prospect(prospeccao_id: int, db_path) -> int | None:
+def convert_prospect(prospeccao_id: int, db_path, initial_status=None) -> int | None:
     """Convert once, atomically: lead, segments, source link and history."""
+    from domain.lead_classification import CONVERSION_STATUSES
+    if initial_status is not None and initial_status not in CONVERSION_STATUSES:
+        raise ValueError('Etapa de conversão inválida.')
     from contextlib import closing
     with closing(get_db_connection(db_path)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
@@ -16,7 +20,15 @@ def convert_prospect(prospeccao_id: int, db_path) -> int | None:
         # Se já foi convertido, apenas retornar o ID
         if prospeccao.get("convertido_lead_id"):
             lead_id = prospeccao["convertido_lead_id"]
-            c.execute('UPDATE leads SET status = ? WHERE id = ?', (prospeccao.get('status_prospeccao') or 'Novo Lead', lead_id))
+            if not prospeccao.get('arquivado'):
+                c.execute('UPDATE leads SET status = ? WHERE id = ?',
+                          (initial_status or prospect_lead_status(prospeccao.get('status_prospeccao')), lead_id))
+                if initial_status:
+                    c.execute('UPDATE contatos SET retorno_encerrado=1 WHERE lead_id=?', (lead_id,))
+                    c.execute('''INSERT INTO contatos (lead_id,tipo_contato,resultado,observacao,data_retorno,hora_retorno)
+                                 VALUES (?,?,?,?,?,?)''',
+                              (lead_id,'Conversão',initial_status,'Retomada do lead existente',
+                               prospeccao.get('data_retorno'),prospeccao.get('hora_retorno')))
 
             # Garantir que está arquivado
             if not prospeccao.get("arquivado"):
@@ -52,7 +64,7 @@ def convert_prospect(prospeccao_id: int, db_path) -> int | None:
                 telefone or None,
                 whatsapp or None,
                 endereco or None,
-                prospeccao.get("status_prospeccao") if prospeccao.get("status_prospeccao") in ("Interessado", "Em negociação") else "Novo Lead",
+                initial_status or prospect_lead_status(prospeccao.get("status_prospeccao")),
                 observacao or None,
                 maps_place_id or None,
                 maps_url or None,
@@ -62,6 +74,9 @@ def convert_prospect(prospeccao_id: int, db_path) -> int | None:
             ),
         )
         lead_id = c.lastrowid
+        if initial_status:
+            c.execute('INSERT INTO contatos (lead_id,tipo_contato,resultado,observacao) VALUES (?,?,?,?)',
+                      (lead_id,'Conversão',initial_status,'Etapa escolhida na conversão para lead'))
         # Inserir segmentos na tabela segmentos_loja
         if segmento and lead_id:
             segmentos_list = [s.strip() for s in segmento.split(",") if s.strip()]

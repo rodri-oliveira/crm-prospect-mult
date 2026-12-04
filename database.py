@@ -163,6 +163,8 @@ def init_db():
     ]:
         c.execute(f'CREATE INDEX IF NOT EXISTS {name} ON {table} ({columns})')
     conn.commit()
+    from infrastructure.repositories.lead_qualification import repair_legacy_leads
+    repair_legacy_leads(conn)
     conn.close()
 
 if __name__ == '__main__':

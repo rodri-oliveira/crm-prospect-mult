@@ -43,7 +43,7 @@ Nesta execução, a inicialização do navegador foi bloqueada pelas restriçõe
 
 ## Banco existente
 
-Faça backup com `python -m scripts.backup_database` antes da atualização. Migrações são aditivas. O controle `retorno_encerrado` é criado nos contatos para encerrar pendências sem apagar as datas históricas. Conexões do runtime ativam chaves estrangeiras. A aplicação não reclassifica registros legados automaticamente.
+Faça backup com `python -m scripts.backup_database` antes da atualização. Migrações são aditivas. O controle `retorno_encerrado` é criado nos contatos para encerrar pendências sem apagar as datas históricas. Conexões do runtime ativam chaves estrangeiras. A migração lead_qualification_v1 recupera uma única vez classificações genéricas comprovadas por histórico e campos ausentes com origem única. Valores anteriores e novos ficam em crm_lead_repair_audit. Consulte docs/FILTROS_LEADS.md.
 
 O repositório público deve conter apenas código e dados sintéticos. Banco, backups, listas comerciais e relatórios exportados ficam fora do Git.
 

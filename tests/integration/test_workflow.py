@@ -39,8 +39,8 @@ def test_every_prospect_status(crm, status):
     result=update_prospecction_status_with_repo(UpdateProspecctionStatusRequest(pid,status,'Contato de teste','2027-01-15' if schedule else None,'10:00' if schedule else None),repo)
     assert result.ok
     row=repo.get_by_id(pid)
-    assert bool(row['arquivado']) == (status in ['Descartado','Interessado','Em negociação'])
-    assert bool(row['convertido_lead_id']) == (status in ['Interessado','Em negociação'])
+    assert bool(row['arquivado']) == (status == 'Descartado')
+    assert not row['convertido_lead_id']
     assert bool(row['data_retorno']) == schedule
     if row['convertido_lead_id']:
         assert SqliteLeadRepository().get_by_id(row['convertido_lead_id'])[0]['status'] == status
@@ -102,7 +102,8 @@ def test_full_cycle_negotiation_sale_post_sale_and_reports(crm, browser):
     pr.agendar_retorno(pid,'2027-01-15','10:00')
     result=update_prospecction_status_with_repo(UpdateProspecctionStatusRequest(pid,'Em negociação','Proposta','2027-01-15','10:00'),pr)
     assert result.ok
-    lid=pr.get_by_id(pid)['convertido_lead_id']
+    assert not pr.get_by_id(pid)['convertido_lead_id']
+    lid=pr.converter_para_lead(pid, 'Em negociação')
     agenda=SqliteAgendamentosRepository().get_view_data('2027-01-15',True)
     assert not agenda.retornos_hoje
     assert [r['id'] for r in agenda.retornos_leads_hoje]==[lid]
