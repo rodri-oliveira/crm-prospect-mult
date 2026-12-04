@@ -32,7 +32,7 @@ def test_browser_lead_filters_and_temperature(crm, tmp_path):
             page.locator('#lead-temperatura').select_option('morno')
             page.get_by_role('button',name='Aplicar filtros').click()
             assert page.locator('#lead-results > li[data-lead-id]').count()==25
-            assert '31 lead(s)' in page.get_by_role('status').inner_text()
+            assert '31 lead(s)' in page.locator('#lead-results').locator('..').get_by_role('status').inner_text()
             page.locator('a[rel=next]').click()
             assert page.locator('#lead-results > li[data-lead-id]').count()==6
             page.locator('#lead-results > li a').first.click()
