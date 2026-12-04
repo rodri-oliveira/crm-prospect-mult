@@ -2,6 +2,7 @@
 Status padronizados para prospecção e leads.
 Centralização para facilitar manutenção e garantir consistência.
 """
+from domain.lead_classification import LEAD_STATUSES
 
 # Status de Prospecção (tela de prospecção)
 STATUS_PROSPECCAO = [
@@ -25,28 +26,7 @@ STATUS_PROSPECCAO = [
 ]
 
 # Status de Leads (tela de leads)
-STATUS_LEADS = [
-    "Novo Lead",
-    "Sem contato",
-    "Enviado Portfólio Whats",
-    "Enviado Portfólio por E-mail",
-    "Aguard. Lista Prod.",
-    "Não analisou ainda o material",
-    "Envio de documentação",
-    "Em análise de documentação",
-    "Envio de orçamento",
-    "Pediu preço",
-    "Falou com responsável",
-    "Apresentação feita",
-    "Solicitou portfólio",
-    "Interessado",
-    "Em negociação",
-    "Já tem consultor atendendo",
-    "Aguardando dados para cadastro",
-    "Cliente ativo",
-    "Sem interesse",
-    "Descartado",
-]
+STATUS_LEADS = list(LEAD_STATUSES)
 
 # Resultados de interação (contatos)
 RESULTADOS_INTERACAO = [

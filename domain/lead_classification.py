@@ -1,4 +1,27 @@
 """Commercial temperature reflects the recorded stage, never elapsed time alone."""
+LEAD_STATUSES = (
+    "Novo Lead",
+    "Sem contato",
+    "Enviado Portfólio Whats",
+    "Enviado Portfólio por E-mail",
+    "Aguard. Lista Prod.",
+    "Não analisou ainda o material",
+    "Envio de documentação",
+    "Em análise de documentação",
+    "Envio de orçamento",
+    "Pediu preço",
+    "Falou com responsável",
+    "Apresentação feita",
+    "Solicitou portfólio",
+    "Interessado",
+    "Em negociação",
+    "Já tem consultor atendendo",
+    "Aguardando dados para cadastro",
+    "Cliente ativo",
+    "Sem interesse",
+    "Descartado",
+)
+
 TEMPERATURE_STATUSES = {
     'frio': ('Sem interesse', 'Descartado', 'Já tem consultor atendendo'),
     'quente': ('Em negociação', 'Envio de orçamento', 'Pediu preço', 'Envio de documentação',
@@ -23,6 +46,9 @@ def temperature_for_status(status, has_sale=False):
     return next((heat for heat, statuses in TEMPERATURE_STATUSES.items() if status in statuses), 'sem_avaliacao')
 
 
-CONVERSION_STATUSES = ('Novo Lead', 'Interessado', 'Solicitou portfólio', 'Aguard. Lista Prod.',
-                       'Em negociação', 'Pediu preço', 'Envio de orçamento',
-                       'Aguardando dados para cadastro', 'Envio de documentação', 'Em análise de documentação')
+# Conversion uses the same catalog and order as lead screens.
+# Closed stages and customer activation are reached later in the lifecycle.
+CONVERSION_STATUSES = tuple(
+    status for status in LEAD_STATUSES
+    if status not in (*TEMPERATURE_STATUSES['frio'], 'Cliente ativo')
+)

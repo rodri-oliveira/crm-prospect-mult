@@ -11,6 +11,7 @@
             {% for stage in conversion_statuses %}<option value="{{ stage }}">{{ stage }} · {{ temperature_labels[temperature_for_status(stage)] }}</option>{% endfor %}
         </select>
         <p class="text-xs text-gray-600">Interessado = Morno. Negociação ou pedido de preço = Quente. Apenas converter não confirma interesse.</p>
+        <p class="text-xs text-gray-600">Os status são os mesmos da carteira de leads. Cliente ativo exige venda; status de encerramento são aplicados depois da entrada.</p>
         <button type="submit" class="px-3 py-2 text-xs font-bold rounded-lg bg-purple-700 text-white">Confirmar conversão</button>
     </form>
 </details>

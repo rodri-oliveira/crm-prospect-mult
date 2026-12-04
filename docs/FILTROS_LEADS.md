@@ -2,6 +2,8 @@
 
 A conversão ocorre somente pelo botão **Converter em lead**. Marcar **Interessado** ou **Em negociação** registra o resultado e mantém a loja na prospecção. No botão, escolha obrigatoriamente a etapa comercial e confira o segmento; o termômetro deriva dessa etapa. Conversão manual, por si só, não confirma interesse.
 
+Conversão, ficha e filtro de leads compartilham o mesmo catálogo e a mesma ordem de status. Na conversão, o rótulo acrescenta o termômetro (ex.: Interessado · Morno), mas o valor salvo é o status canônico Interessado. Todos os estágios de entrada estão disponíveis, inclusive Sem contato, envio de portfólio, Não analisou ainda o material, Falou com responsável e Apresentação feita. As únicas exclusões são Cliente ativo (requer venda) e os status de encerramento (Sem interesse, Descartado e Já tem consultor atendendo); estes continuam consultáveis na carteira.
+
 ## Classificação comercial
 
 | Classificação | Evidência no estágio atual |

@@ -97,7 +97,7 @@ def test_explicit_conversion_carries_selected_stage_segments_and_temperature(crm
 def test_conversion_requires_stage_and_segment_without_mutating_source(crm,browser):
     repo=SqliteProspeccaoRepository();pid=repo.add({'nome_loja':'Sem classificação','segmento':''})[0]
     with database.get_db_connection() as conn:conn.execute("UPDATE prospeccao_temp SET segmento='' WHERE id=?",(pid,))
-    for stage in ['', 'Cliente ativo','Frio','Interessado']:
+    for stage in ['', 'Cliente ativo','Frio','Sem interesse','Descartado','Já tem consultor atendendo','Interessado']:
         response=browser.post(f'/prospeccao/rascunho/{pid}/converter',data={'etapa_lead':stage,'csrf_token':csrf(browser)})
         assert response.status_code==302 and 'erro=' in response.location
         assert not repo.get_by_id(pid)['convertido_lead_id']
@@ -150,3 +150,23 @@ def test_multiple_origins_do_not_guess_missing_segment_or_location(crm):
     lead,_,segments=SqliteLeadRepository().get_by_id(lid)
     assert lead['status']=='Novo Lead' and not lead['cidade'] and not segments
     conn.close()
+
+
+def test_conversion_and_lead_filters_render_the_same_stage_catalog(crm,browser):
+    from html.parser import HTMLParser
+    class Options(HTMLParser):
+        def __init__(self,html,select_id):
+            super().__init__();self.select_id=select_id;self.active=False;self.values=[];self.feed(html)
+        def handle_starttag(self,tag,attrs):
+            attrs=dict(attrs)
+            if tag=='select':self.active=attrs.get('id')==self.select_id
+            if tag=='option' and self.active:self.values.append(attrs.get('value',''))
+        def handle_endtag(self,tag):
+            if tag=='select':self.active=False
+    pid=SqliteProspeccaoRepository().add({'nome_loja':'Comparar opções','segmento':'Lojas de carros'})[0]
+    lead_options=Options(browser.get('/leads').get_data(as_text=True),'lead-status').values
+    conversion_options=Options(browser.get('/prospeccao').get_data(as_text=True),f'conversion-stage-{pid}').values
+    restricted={'','todos','Cliente ativo','Sem interesse','Descartado','Já tem consultor atendendo'}
+    assert conversion_options[1:]==[value for value in lead_options if value not in restricted]
+    assert {'Sem contato','Enviado Portfólio Whats','Enviado Portfólio por E-mail',
+            'Não analisou ainda o material','Falou com responsável','Apresentação feita'} <= set(conversion_options)
