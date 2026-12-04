@@ -16,6 +16,13 @@ def canonical_status(value):
     return result
 
 
+def canonical_prospect_status(value):
+    result = canonical_status(value)
+    if result not in STATUS_PROSPECCAO:
+        raise ValueError('Selecione um status de prospecção válido.')
+    return result
+
+
 def validate_schedule(data, hora, required=False):
     if required and (not data or not hora):
         raise ValueError('Informe a data e o horário de retorno.')

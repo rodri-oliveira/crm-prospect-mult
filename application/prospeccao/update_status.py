@@ -32,9 +32,9 @@ def update_prospecction_status_with_repo(
     req: UpdateProspecctionStatusRequest,
     repo: ProspeccaoRepository,
 ) -> UpdateProspecctionStatusResult:
-    from application.shared.workflow import canonical_status, validate_schedule
+    from application.shared.workflow import canonical_prospect_status, validate_schedule
     try:
-        novo_status = canonical_status(req.novo_status)
+        novo_status = canonical_prospect_status(req.novo_status)
         validate_schedule(req.data_retorno, req.hora_retorno, novo_status == 'Pediu para retornar')
     except ValueError as error:
         return UpdateProspecctionStatusResult(False, 'prospeccao_view', {'erro': str(error)})

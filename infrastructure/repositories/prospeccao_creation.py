@@ -2,13 +2,13 @@
 from contextlib import closing
 from database import get_db_connection
 from application.shared.company_identity import identity_keys
-from application.shared.workflow import canonical_status, TERMINAL
+from application.shared.workflow import canonical_prospect_status, TERMINAL
 
 
 def add_prospect(dados: dict, db_path) -> tuple[int, bool]:
     if not (dados.get('nome_loja') or '').strip():
         raise ValueError('Informe o nome da loja.')
-    status = canonical_status(dados.get('status_prospeccao') or 'Não contatado')
+    status = canonical_prospect_status(dados.get('status_prospeccao') or 'Não contatado')
     incoming = identity_keys(dados)
     with closing(get_db_connection(db_path)) as conn, conn:
         conn.execute('BEGIN IMMEDIATE')

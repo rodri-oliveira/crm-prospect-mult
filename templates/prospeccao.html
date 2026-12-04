@@ -1,6 +1,7 @@
 {% extends "layout.html" %}
 
 {% block content %}
+<script id="prospect-catalog" type="application/json">{{ prospect_catalog|tojson }}</script>
 
 {% if erro %}
 <div id="alertErroProspeccao"
@@ -121,5 +122,5 @@
 
 {% include 'prospeccao/maps_drawer.html' %}
 
-<script type="module" src="{{ url_for('static', filename='js/app.js', v='20261126-cnpj-substituir-1') }}"></script>
+<script type="module" src="{{ url_for('static', filename='js/app.js', v='20261204-prospect-catalog-1') }}"></script>
 {% endblock %}

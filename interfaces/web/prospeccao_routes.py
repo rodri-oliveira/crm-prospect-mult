@@ -8,9 +8,10 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for
 from application.prospeccao.create_draft import CreateProspecctionDraftRequest, create_prospeccao_draft_with_repo
 from application.prospeccao.list_view import ProspecctionListViewRequest, build_prospeccao_list_view_with_repo
 from application.prospeccao.update_status import UpdateProspecctionStatusRequest, update_prospecction_status_with_repo
-from application.shared.status import STATUS_PROSPECCAO
+from application.shared.status import get_status_color
 from application.shared.cnpj_utils import is_valid_cnpj, normalize_cnpj
 from infrastructure.container import prospeccao_repository
+from domain.prospect_catalog import PROSPECT_SEGMENTS, PROSPECT_STATUSES, STATUS_LABELS
 from domain.lead_classification import CONVERSION_STATUSES, TEMPERATURE_LABELS, temperature_for_status
 
 
@@ -56,6 +57,8 @@ def _build_prospeccao_url_with_filters(**extra_kwargs):
 
 def prospeccao_view():
     context = filter_context(request.args)
+    repo = prospeccao_repository()
+    saved_options = repo.get_filter_options()
     view = build_prospeccao_list_view_with_repo(
         ProspecctionListViewRequest(
             **{key: context[key] for key in (
@@ -63,16 +66,21 @@ def prospeccao_view():
                 'telefone', 'data_inicio', 'data_fim', 'mostrar_arquivados', 'tipo_telefone')},
             default_to_today_when_no_dates=False,
         ),
-        prospeccao_repository(),
+        repo,
     )
     context['filter_status_options'] = list(dict.fromkeys(
-        STATUS_PROSPECCAO + [s for s, _ in view.resumo_prospeccao['por_status'] if s]
+        list(PROSPECT_STATUSES) + saved_options['statuses']
         + context['filtro_status_list']))
+    context['filter_segment_options'] = list(dict.fromkeys(
+        list(PROSPECT_SEGMENTS) + saved_options['segmentos'] + ([context['segmento']] if context['segmento'] and context['segmento']!='__sem_segmento__' else [])))
     return render_template(
         'prospeccao.html', prospeccoes=view.prospeccoes,
         resumo_prospeccao=view.resumo_prospeccao, active_page='prospeccao',
         erro=request.args.get('erro'), conversion_statuses=CONVERSION_STATUSES,
         temperature_labels=TEMPERATURE_LABELS, temperature_for_status=temperature_for_status, **context,
+        prospect_segments=PROSPECT_SEGMENTS, prospect_statuses=PROSPECT_STATUSES,
+        prospect_status_labels=STATUS_LABELS, prospect_catalog={'segmentos':list(PROSPECT_SEGMENTS)},
+        prospect_status_color=get_status_color,
     )
 
 
