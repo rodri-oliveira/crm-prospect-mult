@@ -35,6 +35,7 @@ STATUS_LEADS = [
     "Envio de documentação",
     "Em análise de documentação",
     "Envio de orçamento",
+    "Pediu preço",
     "Falou com responsável",
     "Apresentação feita",
     "Solicitou portfólio",

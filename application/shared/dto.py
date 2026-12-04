@@ -27,6 +27,9 @@ class LeadItem:
     ultimo_resultado: str | None = None
     ultimo_observacao: str | None = None
     ultimo_contato_data: str | None = None
+    temperatura: str = 'sem_avaliacao'
+    data_retorno: str | None = None
+    hora_retorno: str | None = None
     # Alias para compatibilidade
     data_criacao: str | None = None
 

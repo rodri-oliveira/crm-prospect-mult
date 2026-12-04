@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from interfaces.web.shared.navigation import local_redirect
+from interfaces.web.shared.lead_filters import parse_lead_filters, lead_filter_url, lead_return_url
+from domain.lead_classification import TEMPERATURE_LABELS, TEMPERATURE_REASONS
 from flask import Flask, redirect, render_template, request, url_for
 
 from application.leads.add_contato import AddLeadContatoRequest, add_lead_contato_with_repo
@@ -14,11 +16,37 @@ from infrastructure.container import lead_repository, pedido_repository
 
 
 def leads_list():
-    result = list_leads_with_repo(
-        ListLeadsRequest(status=request.args.get("status")),
-        lead_repository(),
-    )
-    return render_template("leads.html", leads=result.leads, active_page="leads")
+    filters = parse_lead_filters(request.args)
+    result = list_leads_with_repo(filters, lead_repository())
+    def filter_url(**changes):
+        return lead_filter_url(filters, page=changes.pop('page',1), **changes)
+    segments=list(dict.fromkeys(['Acessórios de informática','Lojas de carros']+result.options['segmentos']))
+    statuses=list(dict.fromkeys(STATUS_LEADS+result.options['statuses']))
+    states=list(dict.fromkeys(['SP','RJ','MG','ES']+result.options['estados']))
+    active=[]
+    labels={'busca':'Busca','segmento':'Segmento','status':'Status','temperatura':'Temperatura',
+            'cidade':'Cidade','estado':'UF','atividade':'Atividade','retorno':'Retorno'}
+    display={'__sem_segmento__':'Sem segmento','todos':'Todos, inclusive encerrados',
+             'sem_contato':'Sem contato registrado','7':'Sem contato há 7 dias','15':'Sem contato há 15 dias',
+             '30':'Sem contato há 30 dias','sem':'Sem retorno agendado','agendados':'Com retorno agendado',
+             'atrasados':'Retornos atrasados','hoje':'Retornos hoje','proximos':'Retornos em até 1h',**TEMPERATURE_LABELS}
+    for key,label in labels.items():
+        value=getattr(filters,key)
+        if value:
+            shown=display.get(value,value) if key in ('segmento','status','temperatura','atividade','retorno') else value
+            active.append((f'{label}: {shown}',filter_url(**{key:''})))
+    if filters.data_inicio or filters.data_fim:
+        title='Cadastro' if filters.data_tipo=='cadastro' else 'Último contato'
+        active.append((f'{title}: {filters.data_inicio or "início"} a {filters.data_fim or "hoje e futuras"}',
+                       filter_url(data_inicio='',data_fim='')))
+    current_url=filter_url(page=result.page)
+    return render_template('leads.html', leads=result.leads, active_page='leads', filters=filters,
+        page_data=result, segments=segments, statuses=statuses, states=states,
+        cities=result.options['cidades'], temperature_labels=TEMPERATURE_LABELS,
+        temperature_reasons=TEMPERATURE_REASONS, filter_url=filter_url,
+        active_filters=active, current_list_url=current_url,
+        first_item=(result.page-1)*result.por_pagina+1 if result.total else 0,
+        last_item=min(result.total,result.page*result.por_pagina))
 
 
 def leads_create():
@@ -69,6 +97,8 @@ def lead_detail(lead_id: int):
         pedidos=pedidos,
         faturamento_total=faturamento_total,
         active_page="leads",
+        leads_return_url=lead_return_url(request.args.get('voltar')),
+        lead_detail_next=url_for('lead_detail',lead_id=lead_id,voltar=lead_return_url(request.args.get('voltar'))),
     )
 
 
@@ -98,10 +128,15 @@ def add_lead_contato(lead_id: int):
     )
 
     if not result.ok:
-        return redirect(url_for(result.redirect_to, **result.redirect_kwargs))
+        kwargs = dict(result.redirect_kwargs)
+        if result.redirect_to == 'lead_detail' and request.form.get('voltar'):
+            kwargs['voltar'] = lead_return_url(request.form.get('voltar'))
+        return redirect(url_for(result.redirect_to, **kwargs))
 
     # Se o serviço sugeriu um redirecionamento específico (ex: voltar para a lista após descarte)
     if result.redirect_to:
+        if result.redirect_to == 'leads_list' and request.form.get('voltar'):
+            return redirect(lead_return_url(request.form.get('voltar')))
         return redirect(url_for(result.redirect_to, **result.redirect_kwargs))
 
     return redirect(local_redirect(request.form.get("next"), url_for("leads_list")))
@@ -123,7 +158,7 @@ def lead_update_info(lead_id: int):
     }
 
     lead_repository().update(lead_id, data)
-    return redirect(url_for('lead_detail', lead_id=lead_id))
+    return redirect(url_for('lead_detail', lead_id=lead_id, voltar=lead_return_url(request.form.get('voltar'))))
 
 
 def register_leads_routes(app: Flask) -> None:

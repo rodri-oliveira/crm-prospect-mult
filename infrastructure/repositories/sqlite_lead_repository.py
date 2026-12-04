@@ -7,6 +7,10 @@ from domain.repositories.lead_repository import LeadRepository
 
 
 class SqliteLeadRepository(LeadRepository):
+    def search(self, filters):
+        from infrastructure.repositories.lead_search import search_leads
+        return search_leads(filters, DB_PATH)
+
     def get_by_id(self, lead_id: int) -> tuple[dict, list[dict], list[str]] | None:
         conn = get_db_connection(DB_PATH)
         conn.row_factory = sqlite3.Row
