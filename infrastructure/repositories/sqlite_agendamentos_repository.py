@@ -14,7 +14,7 @@ class SqliteAgendamentosRepository(AgendamentosRepository):
     def _split_detalhe(detalhe: str | None) -> tuple[str, str]:
         if not detalhe:
             return "", ""
-        status, sep, observacao = str(detalhe).partition(" | ")
+        status, sep, observacao = detalhe.partition(" | ")
         return status.strip(), observacao.strip() if sep else ""
 
     def _hydrate_tabulacao(self, c: sqlite3.Cursor, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
