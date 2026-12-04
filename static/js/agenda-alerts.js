@@ -1,41 +1,30 @@
 /* Shared across pages and HTMX navigation; never reload a form to show an alert. */
 (function () {
-    const version = '20261126-sidebar-2';
+    const version = '20261204-single-agenda-1';
     if (window.__crmAgendaAlerts?.version === version) {
         window.__crmAgendaAlerts.refresh();
         return;
     }
     window.__crmAgendaAlerts?.stop?.();
     let inFlight = false;
-    let lastData = null;
     const controller = new AbortController();
-    function paintSidebar(data, unavailable = false) {
-        const box = document.getElementById('sidebar-agenda-callout');
-        const link = document.getElementById('sidebar-agenda-callout-link');
-        const title = document.getElementById('sidebar-agenda-callout-title');
-        const text = document.getElementById('sidebar-agenda-callout-text');
-        const overdue = (data?.atrasados || 0) > 0;
-        const urgent = (data?.urgentes || 0) > 0;
-        if (box) {
-            box.hidden = !(overdue || urgent || unavailable);
-            box.style.backgroundColor = overdue ? '#fef2f2' : '#fff7ed';
-            box.style.borderColor = overdue ? '#dc2626' : '#ea580c';
-            box.style.color = overdue ? '#991b1b' : '#9a3412';
+    function showUnavailable() {
+        const warning = 'Atualização indisponível. Consulte a agenda.';
+        for (const suffix of ['', '-mobile']) {
+            const notice = document.getElementById('aviso-agendamentos' + suffix);
+            const link = document.getElementById('nav-agendamentos' + suffix);
+            if (notice && !notice.textContent.includes(warning)) {
+                notice.textContent = [notice.textContent, warning].filter(Boolean).join(' · ');
+            }
+            if (link) {
+                link.title = notice?.textContent || warning;
+                link.setAttribute('aria-label', `Agendamentos: ${link.title}`);
+            }
         }
-        if (title) title.textContent = overdue ? '⚠ RETORNOS ATRASADOS'
-            : urgent ? '🔔 RETORNOS PRÓXIMOS' : '⚠ VERIFIQUE A AGENDA';
-        const parts = [];
-        if (overdue) parts.push(`Atrasados: ${data.atrasados}`);
-        if (urgent) parts.push(`Em até 1h: ${data.urgentes}`);
-        if (unavailable) parts.push('Atualização indisponível. Consulte a agenda.');
-        if (text) text.textContent = parts.join(' · ');
-        if (link) link.setAttribute('href', data?.mostrar_futuros ? '/agendamentos?todos=1' : '/agendamentos');
     }
     function render(data) {
         const keys = ['total', 'hoje', 'atrasados', 'urgentes'];
-        if (!data || !keys.every(key => Number.isInteger(data[key]) && data[key] >= 0)) { paintSidebar(lastData, true); return; }
-        lastData = data;
-        paintSidebar(data);
+        if (!data || !keys.every(key => Number.isInteger(data[key]) && data[key] >= 0)) { showUnavailable(); return; }
         const overdue = data.atrasados > 0;
         const urgent = data.urgentes > 0;
         const parts = [];
@@ -73,11 +62,11 @@
         inFlight = true;
         try {
             const response = await fetch('/api/retornos/stats', { cache: 'no-store' });
-            if (!response.ok) { paintSidebar(lastData, true); return; }
+            if (!response.ok) { showUnavailable(); return; }
             render(await response.json());
         } catch (error) {
             // Keep the last count and make the monitoring failure visible.
-            paintSidebar(lastData, true);
+            showUnavailable();
         } finally {
             inFlight = false;
         }

@@ -74,14 +74,6 @@
                 <div class="h-16 flex items-center px-6 border-b border-gray-200">
                     <h1 class="text-2xl font-black text-gray-800 tracking-tight">CRM <span class="text-brand-600">Multi</span></h1>
                 </div>
-                <div id="sidebar-agenda-callout" {% if not retornos_stats.atrasados and not retornos_stats.urgentes and not retornos_stats.indisponivel %}hidden{% endif %}
-                     style="margin:16px 16px 0;padding:14px;border:2px solid {{ '#dc2626' if retornos_stats.atrasados else '#ea580c' }};border-radius:10px;background:{{ '#fef2f2' if retornos_stats.atrasados else '#fff7ed' }};color:{{ '#991b1b' if retornos_stats.atrasados else '#9a3412' }};">
-                    <a id="sidebar-agenda-callout-link" href="{{ '/agendamentos?todos=1' if retornos_stats.mostrar_futuros else '/agendamentos' }}" style="display:block;color:inherit;text-decoration:none;">
-                        <strong id="sidebar-agenda-callout-title" style="display:block;font-size:13px;">{{ '⚠ RETORNOS ATRASADOS' if retornos_stats.atrasados else '🔔 RETORNOS PRÓXIMOS' if retornos_stats.urgentes else '⚠ VERIFIQUE A AGENDA' }}</strong>
-                        <span id="sidebar-agenda-callout-text" role="status" aria-live="polite" style="display:block;font-size:12px;font-weight:700;margin-top:6px;">{{ retornos_stats.resumo or 'Não foi possível atualizar os avisos.' }}</span>
-                        <span style="display:block;font-size:12px;text-decoration:underline;margin-top:8px;">Abrir agendamentos →</span>
-                    </a>
-                </div>
                 <!-- Menu -->
                 <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto" hx-boost="true">
                     {% set links = [
@@ -100,7 +92,7 @@
                         <span class="flex-1 min-w-0">
                             {{ label }}
                             {% if key == 'agendamentos' %}
-                            <span id="aviso-agendamentos" class="agenda-aviso" role="status" aria-live="polite">{{ retornos_stats.resumo or '' }}</span>
+                            <span id="aviso-agendamentos" class="agenda-aviso" role="status" aria-live="polite">{{ retornos_stats.resumo or ('Não foi possível atualizar os avisos.' if retornos_stats.indisponivel else '') }}</span>
                             {% endif %}
                         </span>
                         {% if key == 'agendamentos' %}
@@ -120,7 +112,7 @@
                     <a id="nav-agendamentos-mobile" href="{{ '/agendamentos?todos=1' if retornos_stats.mostrar_futuros else '/agendamentos' }}" class="flex items-center gap-2 rounded px-2 py-1 {{ 'agenda-atrasado' if retornos_stats.atrasados > 0 else 'agenda-urgente' if retornos_stats.urgentes > 0 else '' }}" title="{{ retornos_stats.resumo or 'Agendamentos' }}">
                         Agenda
                         <span id="badge-agendamentos-mobile" {% if not retornos_stats.total %}hidden{% endif %} class="agenda-badge {{ 'agenda-badge-red animate-pulse-red' if retornos_stats.atrasados > 0 else 'agenda-badge-amber' }}">{{ retornos_stats.total }}</span>
-                        <span id="aviso-agendamentos-mobile" class="sr-only" role="status" aria-live="polite">{{ retornos_stats.resumo or '' }}</span>
+                        <span id="aviso-agendamentos-mobile" class="sr-only" role="status" aria-live="polite">{{ retornos_stats.resumo or ('Não foi possível atualizar os avisos.' if retornos_stats.indisponivel else '') }}</span>
                     </a>
                     <button class="text-gray-500 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500 p-1 rounded-md">
                         <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -136,6 +128,6 @@
             </main>
         </div>
     </div>
-<script src="{{ url_for('static', filename='js/agenda-alerts.js', v='20261126-sidebar-2') }}" defer></script>
+<script src="{{ url_for('static', filename='js/agenda-alerts.js', v='20261204-single-agenda-1') }}" defer></script>
 </body>
 </html>
