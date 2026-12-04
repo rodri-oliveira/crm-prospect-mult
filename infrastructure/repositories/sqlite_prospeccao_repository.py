@@ -5,6 +5,14 @@ from infrastructure.repositories.prospect_filters import filter_where, register_
 from database import DB_PATH, get_db_connection
 from domain.repositories.prospeccao_repository import ProspecctionSummary, ProspeccaoRepository
 class SqliteProspeccaoRepository(ProspeccaoRepository):
+    def get_filter_options(self):
+        from contextlib import closing
+        with closing(get_db_connection(DB_PATH)) as conn:
+            segments = sorted({s.strip() for row in conn.execute('SELECT DISTINCT segmento FROM prospeccao_temp')
+                               for s in (row[0] or '').split(',') if s.strip()})
+            statuses = [r[0] for r in conn.execute("SELECT DISTINCT status_prospeccao FROM prospeccao_temp WHERE trim(COALESCE(status_prospeccao,''))<>'' ORDER BY 1")]
+        return {'segmentos':segments,'statuses':statuses}
+
     def get_by_id(self, prospeccao_id: int) -> dict | None:
         conn = get_db_connection(DB_PATH)
         conn.row_factory = sqlite3.Row
@@ -113,6 +121,8 @@ class SqliteProspeccaoRepository(ProspeccaoRepository):
         hora_retorno: str | None = None,
         clear_retorno: bool = False,
     ) -> bool:
+        from application.shared.workflow import canonical_prospect_status
+        novo_status = canonical_prospect_status(novo_status)
         conn = get_db_connection(DB_PATH)
         c = conn.cursor()
         fields = ["status_prospeccao = ?", "data_prospeccao = CURRENT_DATE", "updated_at = CURRENT_TIMESTAMP"]

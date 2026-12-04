@@ -3,13 +3,8 @@
  * Componente Alpine.js para seleção de cidade com busca
  */
 
-export const SEGMENTOS = [
-    'Acessórios de informática', 'Lojas de carros',
-    'Informática', 'Informática (Médio Porte)', 'Varejistas de Médio Porte', 'Celulares', 'Tablets Kids', 'Áudio e Vídeo', 'Eletroportáteis', 'Gamer',
-    'Brinquedos', 'Drones e Câmeras', 'Sennheiser', 'Ortopédica',
-    'Fitness', 'Pet', 'Redes', 'Mobilidade Elétrica',
-    'Health Care', 'Multikids', 'Utilidades e Variedades'
-];
+const catalog = JSON.parse(globalThis.document?.getElementById('prospect-catalog')?.textContent || '{}');
+export const SEGMENTOS = catalog.segmentos || [];
 
 /**
  * Componente Alpine.js para seleção de segmentos

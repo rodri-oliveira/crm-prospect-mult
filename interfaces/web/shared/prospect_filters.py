@@ -17,6 +17,8 @@ def filter_context(args):
     statuses = status_values(args.getlist('status'))
     values['status'] = statuses
     values['estado'] = values['estado'].upper()
+    if values['tipo_telefone'] not in ('','Fixo','Celular','WhatsApp','Sem telefone'):
+        abort(400, description='Tipo de contato inválido.')
     values['arquivados'] = '1' if values['arquivados'] == '1' else ''
     if not any(values.values()):
         values['data_inicio'] = values['data_fim'] = date.today().isoformat()

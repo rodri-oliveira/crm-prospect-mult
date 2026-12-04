@@ -12,6 +12,10 @@ class ProspecctionSummary:
 
 
 class ProspeccaoRepository(Protocol):
+    def get_filter_options(self) -> dict:
+        """Existing segment and status values, independent of the selected filters."""
+        raise NotImplementedError
+
     def get_by_id(self, prospeccao_id: int) -> dict | None:
         """Retorna uma prospecção pelo ID ou None se não existir."""
         raise NotImplementedError

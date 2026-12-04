@@ -17,6 +17,8 @@ def phone_digits(value) -> str:
 def register_filter_functions(conn):
     conn.create_function('crm_text', 1, search_text, deterministic=True)
     conn.create_function('crm_phone', 1, phone_digits, deterministic=True)
+    conn.create_function('crm_has_segment', 2, lambda stored, selected: int(
+        search_text(selected.strip()) in {search_text(s.strip()) for s in (stored or '').split(',') if s.strip()}), deterministic=True)
 
 
 def filter_where(*, status=None, nome=None, segmento=None, cidade=None,
@@ -35,7 +37,12 @@ def filter_where(*, status=None, nome=None, segmento=None, cidade=None,
     for token in search_text(nome).split():
         parts.append("instr(replace(crm_text(COALESCE(nome_loja, '') || ' ' || COALESCE(responsavel, '')), ' ', ''), ?) > 0")
         params.append(token)
-    for column, value in [('segmento', segmento), ('cidade', cidade)]:
+    if segmento == '__sem_segmento__':
+        parts.append("trim(replace(COALESCE(segmento,''),',','')) = ''")
+    elif segmento and segmento.strip():
+        parts.append('crm_has_segment(segmento, ?) = 1')
+        params.append(segmento.strip())
+    for column, value in [('cidade', cidade)]:
         if value and value.strip():
             parts.append(f'instr(crm_text({column}), ?) > 0')
             params.append(search_text(value.strip()))
@@ -56,6 +63,8 @@ def filter_where(*, status=None, nome=None, segmento=None, cidade=None,
             for col in ('telefone', 'whatsapp')) + ')')
     elif tipo_telefone == 'Sem telefone':
         parts.append("(crm_phone(telefone) = '' AND crm_phone(whatsapp) = '')")
+    elif tipo_telefone == 'WhatsApp':
+        parts.append("crm_phone(whatsapp) <> ''")
     if data_inicio:
         parts.append('date(data_prospeccao) >= date(?)')
         params.append(data_inicio)

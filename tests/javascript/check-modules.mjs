@@ -41,8 +41,13 @@ assert.equal(context.window.__mapsResultsCache[0].nome,'current store');
 assert.equal(context.window.__mapsLastPayloadCache.resultsVersion,cacheModule.namespace.MAPS_RESULTS_VERSION);
 console.log('Old result cache invalidated; current results preserved.');
 
+const priorDocument=globalThis.document;
+const testSegments=['Acessórios de informática','Lojas de carros','Segmento de teste'];
+globalThis.document={getElementById:id=>id==='prospect-catalog'?{textContent:JSON.stringify({segmentos:testSegments})}:null};
 const autocompleteSource=readFileSync('static/js/modules/autocomplete.js','utf8');
 const { SEGMENTOS, segmentoSelector }=await import(`data:text/javascript;base64,${Buffer.from(autocompleteSource).toString('base64')}`);
+globalThis.document=priorDocument;
+assert.deepEqual(SEGMENTOS,testSegments);
 assert.ok(SEGMENTOS.includes('Lojas de carros'));
 const selected=segmentoSelector();
 selected.toggle('Lojas de carros');

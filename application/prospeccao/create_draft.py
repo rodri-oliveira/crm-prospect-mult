@@ -43,9 +43,9 @@ def create_prospeccao_draft_with_repo(
     req: CreateProspecctionDraftRequest,
     repo: ProspeccaoRepository,
 ) -> CreateProspecctionDraftResult:
-    from application.shared.workflow import canonical_status, validate_schedule
+    from application.shared.workflow import canonical_prospect_status, validate_schedule
     from application.shared.cnpj_utils import is_valid_cnpj
-    status = canonical_status(req.status_prospeccao or 'Não contatado')
+    status = canonical_prospect_status(req.status_prospeccao or 'Não contatado')
     if not req.nome_loja.strip():
         raise ValueError('Informe o nome da loja.')
     if req.cnpj and not is_valid_cnpj(req.cnpj):

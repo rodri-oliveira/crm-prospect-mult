@@ -8,6 +8,7 @@ import database
 from infrastructure.repositories.sqlite_prospeccao_repository import SqliteProspeccaoRepository
 from werkzeug.datastructures import MultiDict
 from .conftest import csrf
+from domain.prospect_catalog import PROSPECT_STATUSES
 
 
 @pytest.fixture
@@ -93,7 +94,7 @@ def test_shortcuts_keep_filters_and_multi_statuses(prospects,browser):
         assert all(q.get(field)==[expected] for q in queries if 'cidade' in q and (field != 'arquivados' or q.get('arquivados')))
     preset=next(q for q in queries if 'data_inicio' in q)
     assert preset['status']==['Não contatado','Enviado Portfólio Whats']
-    assert text.count('class="status-checkbox') >= 17
+    assert text.count('class="status-checkbox') == len(PROSPECT_STATUSES)
     assert 'value="Não contatado"\n' in text
 
 
