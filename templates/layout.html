@@ -5,7 +5,7 @@
     <script src="{{ url_for('static', filename='js/security.js') }}"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CRM de Prospecção B2B</title>
+    <title>CRM de Prospecção B2B · Pulse Digitech</title>
 
     <!-- Tailwind CSS (Script Cdn Local) -->
     <script src="/static/js/tailwindcss.js"></script>
@@ -65,6 +65,12 @@
     </style>
 </head>
 <body class="bg-brand-50 text-gray-900 font-sans antialiased">
+    {% macro crm_brand(size_class) %}
+    <a href="{{ url_for('index') }}" class="inline-flex min-w-0 items-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600" aria-label="Pulse Digitech · Início do CRM">
+        <img src="{{ url_for('static', filename='img/pulse-logo.webp') }}" width="640" height="131"
+             class="{{ size_class }} h-auto max-w-full" alt="Pulse Digitech">
+    </a>
+    {% endmacro %}
 
     <div class="min-h-screen flex flex-col h-screen overflow-hidden">
         <!-- Layout com Sidebar e Área Principal -->
@@ -72,7 +78,7 @@
             <!-- Sidebar -->
             <aside class="w-64 bg-white border-r border-gray-200 flex-col hidden md:flex shadow-sm z-10">
                 <div class="h-16 flex items-center px-6 border-b border-gray-200">
-                    <h1 class="text-2xl font-black text-gray-800 tracking-tight">CRM <span class="text-brand-600">Multi</span></h1>
+                    {{ crm_brand('w-44') }}
                 </div>
                 <!-- Menu -->
                 <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto" hx-boost="true">
@@ -107,8 +113,8 @@
             <!-- Área de Conteúdo -->
             <main class="flex-1 relative z-0 overflow-y-auto focus:outline-none flex flex-col bg-brand-50">
                 <!-- Mobile Header -->
-                <div class="md:hidden flex items-center justify-between bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
-                    <h1 class="text-xl font-bold text-gray-800">CRM <span class="text-brand-600">Multi</span></h1>
+                <div class="md:hidden flex items-center justify-between gap-3 bg-white border-b border-gray-200 px-4 py-3 shadow-sm">
+                    {{ crm_brand('w-32') }}
                     <a id="nav-agendamentos-mobile" href="{{ '/agendamentos?todos=1' if retornos_stats.mostrar_futuros else '/agendamentos' }}" class="flex items-center gap-2 rounded px-2 py-1 {{ 'agenda-atrasado' if retornos_stats.atrasados > 0 else 'agenda-urgente' if retornos_stats.urgentes > 0 else '' }}" title="{{ retornos_stats.resumo or 'Agendamentos' }}">
                         Agenda
                         <span id="badge-agendamentos-mobile" {% if not retornos_stats.total %}hidden{% endif %} class="agenda-badge {{ 'agenda-badge-red animate-pulse-red' if retornos_stats.atrasados > 0 else 'agenda-badge-amber' }}">{{ retornos_stats.total }}</span>
