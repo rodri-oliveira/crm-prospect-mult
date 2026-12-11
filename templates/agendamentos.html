@@ -275,7 +275,7 @@
                                 {% endif %}
                             {% endif %}
                             {% if item.whatsapp %}
-                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text=Olá {{ item.responsavel or '' }}, aqui é o Rodrigo da Multi" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
+                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text={{ (('Olá, ' ~ item.responsavel ~ '!') if item.responsavel else 'Olá!') | urlencode }}" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
                                 WhatsApp: {{ item.whatsapp }}
                             </a>
                             {% else %}
@@ -386,7 +386,7 @@
                                 {% endif %}
                             {% endif %}
                             {% if item.whatsapp %}
-                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text=Olá {{ item.responsavel or '' }}, aqui é o Rodrigo da Multi" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
+                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text={{ (('Olá, ' ~ item.responsavel ~ '!') if item.responsavel else 'Olá!') | urlencode }}" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
                                 WhatsApp: {{ item.whatsapp }}
                             </a>
                             {% else %}
@@ -494,7 +494,7 @@
                                 {% endif %}
                             {% endif %}
                             {% if item.whatsapp %}
-                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text=Olá {{ item.responsavel or '' }}, aqui é o Rodrigo da Multi" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
+                            <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text={{ (('Olá, ' ~ item.responsavel ~ '!') if item.responsavel else 'Olá!') | urlencode }}" target="_blank" class="text-sm text-green-600 font-bold hover:underline">
                                 WhatsApp: {{ item.whatsapp }}
                             </a>
                             {% else %}

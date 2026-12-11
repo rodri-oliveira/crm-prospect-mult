@@ -63,13 +63,13 @@ export async function consultarCNPJ() {
                 msg += ` | Abertura: ${aberturaFmt}`;
                 if (diffDays >= 0 && diffDays < 365) {
                     const meses = Math.floor(diffDays / 30);
-                    msg += ` | ATENÇÃO: CNPJ com ${meses} meses (Multilaser exige 12+ meses para faturado)`;
+                    msg += ` | ATENÇÃO: CNPJ com ${meses} meses (confira os critérios de faturamento)`;
                     cls = 'text-xs text-red-700 font-bold';
                 } else {
                     const anos = Math.floor(diffDays / 365);
                     const meses = Math.floor((diffDays % 365) / 30);
                     if (anos >= 1) {
-                        msg += ` | OK: ${anos} ano${anos > 1 ? 's' : ''} e ${meses} meses (aprovado para faturado)`;
+                        msg += ` | OK: ${anos} ano${anos > 1 ? 's' : ''} e ${meses} meses`;
                     }
                 }
             }

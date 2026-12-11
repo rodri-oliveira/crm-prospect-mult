@@ -76,7 +76,7 @@
 
                             {% if item.whatsapp %}
                             <div class="flex items-center gap-2 text-sm text-green-600 mb-1">
-                                <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text=Olá {{ item.responsavel or '' }}, aqui é o Rodrigo da Multi" target="_blank" class="flex items-center gap-1 hover:underline font-bold">
+                                <a href="https://wa.me/55{{ item.whatsapp|replace(' ', '')|replace('-', '')|replace('(', '')|replace(')', '') }}?text={{ (('Olá, ' ~ item.responsavel ~ '!') if item.responsavel else 'Olá!') | urlencode }}" target="_blank" class="flex items-center gap-1 hover:underline font-bold">
                                     <span>WhatsApp: {{ item.whatsapp }}</span>
                                  </a>
                             </div>
